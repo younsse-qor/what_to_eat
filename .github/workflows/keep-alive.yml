@@ -1,0 +1,24 @@
+name: Keep Supabase awake
+
+# Free Supabase projects pause after about a week with little activity.
+on:
+  schedule:
+    - cron: "17 0 * * *" # daily, 09:17 KST
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/keep-alive.yml
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one recipe id
+        env:
+          SUPABASE_KEY: sb_publishable_sMrC1JlVzMFCnU9MOqOyZQ_cmbkpdK6 # public key, also in index.html
+        run: |
+          curl --fail-with-body --silent --show-error --retry 3 --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" \
+            "https://syinhvklittqwnxzqawy.supabase.co/rest/v1/recipes?select=id&limit=1"
